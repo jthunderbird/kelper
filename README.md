@@ -46,6 +46,9 @@ alias k=kelper   # optional
 k --help
 ```
 
+Once installed, `kelper update` replaces the binary in place with the latest
+release (Linux and macOS). Run `kelper update --check` to see if one is available.
+
 ### Container image (GHCR)
 
 ```bash
@@ -81,7 +84,7 @@ It needs only bash 4+, `kubectl` and `jq` 1.6+ (`kubeconfig` also uses `openssl`
 covers `all`, `get -o yaml` cleanup with Secret decoding, `images`, `resources`, `volumes`,
 a simpler `healthcheck` (pods, workloads, nodes, claims, services; `--watch` re-runs
 it on an interval) and `kubeconfig` (flags or a prompt wizard). Its output matches the
-binary for the pod inspectors, `all` and `get -o yaml`. It has no `pull`, `k9s`, live
+binary for the pod inspectors, `all` and `get -o yaml`. It has no `pull`, `update` (it is a script you copy, not a released binary), `k9s`, live
 dashboard, api-server failover or shell completion, and its healthcheck skips the
 metrics, volume-usage, certificate and custom-resource checks. Everything else is
 forwarded to `kubectl`. Run `./kelper.sh help` for usage.
@@ -156,6 +159,7 @@ kelper --kubeconfig <path> <args>  # use a specific kubeconfig
 | `volumes`     | Show volume mounts and pod volumes per pod.                              |
 | `kubeconfig`  | Generate kubeconfig files for cluster users (wizard when run bare).      |
 | `pull`        | Save the image a pod is running to a local archive.                      |
+| `update`      | Replace the kelper binary in place with the latest GitHub release.       |
 | `completion`  | Generate shell completion scripts (bash/zsh/fish/powershell).           |
 
 Aliases: `health`; `image`/`imgs`/`img`; `resource`/`res`; `volume`/`vols`/`vol`.
@@ -398,6 +402,26 @@ the node.
 
 **RBAC.** `get` on pods, nodes, serviceaccounts and secrets; `patch` on
 `pods/ephemeralcontainers`; `create` on `pods/exec`.
+
+### `update`
+
+Replaces the running kelper binary with a GitHub release.
+
+```bash
+kelper update                      # update to the latest release (prompts first)
+kelper update -y                   # update to the latest, no prompt
+kelper update --check              # report current vs latest, then exit
+kelper update --version v1.0.42    # install a specific tag (downgrade/rollback too)
+```
+
+It picks the release asset for this machine's OS and architecture
+(`kelper-<os>-<arch>`), downloads it to the install directory, and atomically
+renames it over the running binary, so a failed download never leaves a broken
+kelper. Integrity relies on GitHub's HTTPS; there is no checksum or signature.
+
+When the install directory is not writable (a root-owned `/usr/local/bin`),
+re-run with `sudo`. **Windows is not supported**: a running `.exe` cannot be
+overwritten, so `kelper update` there points you at the Releases page instead.
 
 ### `kubeconfig`
 
