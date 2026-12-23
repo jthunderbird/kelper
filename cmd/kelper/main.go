@@ -19,6 +19,7 @@ import (
 	"github.com/jthunderbird/kelper/internal/passthrough"
 	"github.com/jthunderbird/kelper/internal/pull"
 	"github.com/jthunderbird/kelper/internal/resources"
+	"github.com/jthunderbird/kelper/internal/update"
 	"github.com/jthunderbird/kelper/internal/volumes"
 	"github.com/spf13/cobra"
 	"k8s.io/client-go/kubernetes"
@@ -48,6 +49,7 @@ var kelperSubcommands = map[string]bool{
 	"vol":         true,
 	"kubeconfig":  true,
 	"pull":        true,
+	"update":      true,
 	"completion":  true,
 	"help":        true,
 	// Cobra's hidden completion callbacks. The generated shell scripts invoke
@@ -130,6 +132,9 @@ func main() {
 			// block them.
 			case "all", "healthcheck", "health", "k9s", "pull":
 				return nil
+			// update talks to GitHub, not the cluster.
+			case "update":
+				return nil
 			}
 			// Skip if any ancestor is completion (e.g. `kelper completion bash`).
 			for c := cmd.Parent(); c != nil; c = c.Parent() {
@@ -165,6 +170,7 @@ func main() {
 	root.AddCommand(volumes.Command(&cs))
 	root.AddCommand(kubeconfig.Command(&kubeconfigPath))
 	root.AddCommand(pull.Command(&kubeconfigPath))
+	root.AddCommand(update.Command(appVersion))
 	root.AddCommand(completion.Command())
 
 	if err := root.Execute(); err != nil {
